@@ -1,0 +1,13 @@
+fastapi==0.166.0
+uvicorn[standard]==0.52.0
+Jinja2==3.1.6
+SQLAlchemy==2.1.10
+alembic==1.20.1
+psycopg[binary]==3.3.10
+argon2-cffi==25.1.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+python-multipart==0.0.34
+pytest==8.4.2
+httpx==0.29.0
