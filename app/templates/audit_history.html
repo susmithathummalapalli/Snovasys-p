@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Audit History{% endblock %}
+{% block page_heading %}Tamper-Evident Audit Log{% endblock %}
+{% block page_subheading %}Append-only SHA-256 hash-chained security ledger protected by PostgreSQL triggers{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <div class="actions-row">
+      <h2 class="card-title">Cryptographic Chain Verification</h2>
+      {% if verification.is_valid %}
+        <span class="badge badge-green">CHAIN VERIFIED ({{ verification.total_entries }} entries)</span>
+      {% else %}
+        <span class="badge badge-red">INTEGRITY FAILURE AT ID {{ verification.broken_at_id }}</span>
+      {% endif %}
+    </div>
+    <a href="/audit" class="btn btn-secondary btn-sm">Re-verify Chain</a>
+  </div>
+  <div class="card-body">
+    {% if verification.is_valid %}
+      <p class="page-subtitle">
+        Every audit record is cryptographically linked to the previous record's SHA-256 hash and protected from UPDATE/DELETE at the PostgreSQL database layer.
+      </p>
+    {% else %}
+      <div class="alert alert-error">
+        Chain integrity check failed at record #{{ verification.broken_at_id }}: {{ verification.reason }}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Security Events ({{ logs | length }})</h2>
+  </div>
+  {% if logs %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Action</th>
+          <th>Actor</th>
+          <th>Status</th>
+          <th>Document ID</th>
+          <th>Entry Hash</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in logs %}
+        <tr>
+          <td class="mono">{{ row.id }}</td>
+          <td><strong>{{ row.action }}</strong></td>
+          <td>{{ row.actor_email or 'anonymous' }}</td>
+          <td>
+            {% if row.status == 'SUCCESS' %}
+              <span class="badge badge-green">SUCCESS</span>
+            {% else %}
+              <span class="badge badge-red">DENIED</span>
+            {% endif %}
+          </td>
+          <td class="mono">{{ row.document_id | short_uuid }}</td>
+          <td class="mono" title="{{ row.entry_hash }}">{{ row.entry_hash[:14] }}...</td>
+          <td class="form-hint">{{ row.created_at | format_datetime }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No audit records available</h3>
+    <p>Security events will appear here as actions occur.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

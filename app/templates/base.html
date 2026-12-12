@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}TrustVault{% endblock %} | TrustVault Security</title>
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  {% if current_user %}
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar">
+      <a href="/dashboard" class="brand">
+        <div class="brand-icon">TV</div>
+        <div>
+          <span class="brand-title">TrustVault</span>
+          <span class="brand-sub">Document Security</span>
+        </div>
+      </a>
+
+      <div class="nav-section-label">Workspace</div>
+      <ul class="nav-list">
+        <li>
+          <a href="/dashboard" class="nav-link {% if active_nav == 'dashboard' %}active{% endif %}">Dashboard</a>
+        </li>
+        <li>
+          <a href="/documents/upload" class="nav-link {% if active_nav == 'upload' %}active{% endif %}">Upload Document</a>
+        </li>
+        <li>
+          <a href="/documents/mine" class="nav-link {% if active_nav == 'mine' %}active{% endif %}">My Documents</a>
+        </li>
+        <li>
+          <a href="/documents/shared" class="nav-link {% if active_nav == 'shared' %}active{% endif %}">Shared With Me</a>
+        </li>
+      </ul>
+
+      <div class="nav-section-label">Governance</div>
+      <ul class="nav-list">
+        <li>
+          <a href="/audit" class="nav-link {% if active_nav == 'audit' %}active{% endif %}">Audit History</a>
+        </li>
+        <li>
+          <a href="/profile" class="nav-link {% if active_nav == 'profile' %}active{% endif %}">Profile &amp; Sessions</a>
+        </li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar">{{ current_user.full_name[:1] | upper }}</div>
+          <div class="user-meta">
+            <div class="user-name">{{ current_user.full_name }}</div>
+            <div class="user-email">{{ current_user.email }}</div>
+          </div>
+        </div>
+        <form method="post" action="/logout" data-loading-text="Signing out...">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="btn btn-ghost-light btn-sm">Sign Out</button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobile-menu-toggle">Menu</button>
+          <div>
+            <h1 class="page-title">{% block page_heading %}TrustVault{% endblock %}</h1>
+            <p class="page-subtitle">{% block page_subheading %}Zero-trust server-enforced document governance{% endblock %}</p>
+          </div>
+        </div>
+        <div class="actions-row">
+          <span class="badge badge-blue">{{ current_user.role | upper }}</span>
+          <a href="/documents/upload" class="btn btn-primary btn-sm">+ Upload Document</a>
+        </div>
+      </header>
+
+      <main class="content-container">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <!-- Confirmation Dialog Modal -->
+  <div class="modal-backdrop" id="confirm-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-dialog">
+      <h2 class="modal-title" id="confirm-modal-title">Confirm Action</h2>
+      <p class="modal-body" id="confirm-modal-body">Are you sure you want to proceed?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary btn-sm" id="confirm-modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger btn-sm" id="confirm-modal-submit">Confirm</button>
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <nav class="public-nav">
+    <a href="/" class="brand">
+      <div class="brand-icon">TV</div>
+      <div>
+        <span class="brand-title">TrustVault</span>
+        <span class="brand-sub">Enterprise Document Vault</span>
+      </div>
+    </a>
+    <div class="public-nav-links">
+      <a href="/login" class="btn btn-secondary btn-sm">Sign In</a>
+      <a href="/register" class="btn btn-primary btn-sm">Create Account</a>
+    </div>
+  </nav>
+  {% block public_content %}{% endblock %}
+  {% endif %}
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

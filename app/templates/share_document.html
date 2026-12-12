@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Share {{ document.title }}{% endblock %}
+{% block page_heading %}Share Document{% endblock %}
+{% block page_subheading %}Grant VIEW or DOWNLOAD access to registered TrustVault users{% endblock %}
+
+{% block content %}
+{% if success %}
+<div class="alert alert-success">{{ success }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Grant Access: {{ document.title }}</h2>
+      <a href="/documents/{{ document.id }}/permissions" class="btn btn-secondary btn-sm">Manage Permissions</a>
+    </div>
+    <div class="card-body">
+      <form method="post" action="/documents/{{ document.id }}/share" class="form-stack" data-loading-text="Updating access...">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+        <div class="form-group">
+          <label for="recipient_email" class="form-label">Recipient Email</label>
+          <input id="recipient_email" name="recipient_email" type="email" class="form-control" required placeholder="colleague@company.com">
+          <span class="form-hint">Recipient must already have a registered TrustVault account.</span>
+        </div>
+
+        <div class="form-group">
+          <label for="permission" class="form-label">Permission Level</label>
+          <select id="permission" name="permission" class="form-control">
+            <option value="VIEW">VIEW — Inline preview only (downloads blocked)</option>
+            <option value="DOWNLOAD">DOWNLOAD — Inline preview and file download</option>
+          </select>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" class="btn btn-primary">Grant Access</button>
+          <a href="/documents/{{ document.id }}" class="btn btn-secondary">Back to Document</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Currently Active Recipients ({{ shares | length }})</h2>
+    </div>
+    {% if shares %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Permission</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for share in shares %}
+          <tr>
+            <td>
+              <strong>{{ share.recipient.full_name }}</strong><br>
+              <span class="form-hint">{{ share.recipient.email }}</span>
+            </td>
+            <td>
+              {% if share.permission == 'DOWNLOAD' %}
+                <span class="badge badge-green">DOWNLOAD</span>
+              {% else %}
+                <span class="badge badge-amber">VIEW</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+      <h3>Private document</h3>
+      <p>No active recipients yet.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

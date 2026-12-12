@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}{{ document.title }}{% endblock %}
+{% block page_heading %}{{ document.title }}{% endblock %}
+{% block page_subheading %}Document Preview &amp; Metadata{% endblock %}
+
+{% block content %}
+{% if success %}
+<div class="alert alert-success">{{ success }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <div class="actions-row">
+      <h2 class="card-title">{{ document.original_filename }}</h2>
+      {% if decision.access_level == 'OWNER' %}
+        <span class="badge badge-blue">OWNER</span>
+      {% elif decision.access_level == 'ADMIN' %}
+        <span class="badge badge-blue">ADMIN</span>
+      {% elif decision.access_level == 'DOWNLOAD' %}
+        <span class="badge badge-green">DOWNLOAD ACCESS</span>
+      {% else %}
+        <span class="badge badge-amber">VIEW ONLY</span>
+      {% endif %}
+    </div>
+
+    <div class="actions-row">
+      {% if decision.can_download %}
+      <a href="/documents/{{ document.id }}/download" class="btn btn-primary btn-sm">Download File</a>
+      {% endif %}
+      {% if decision.can_manage %}
+      <a href="/documents/{{ document.id }}/share" class="btn btn-secondary btn-sm">Share</a>
+      <a href="/documents/{{ document.id }}/permissions" class="btn btn-secondary btn-sm">Manage Permissions</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="meta-kv">
+    <div>
+      <div class="meta-label">Owner</div>
+      <div class="meta-value">{{ document.owner.full_name }} ({{ document.owner.email }})</div>
+    </div>
+    <div>
+      <div class="meta-label">File Type &amp; Size</div>
+      <div class="meta-value">{{ document.file_extension | upper }} &bull; {{ document.file_size | format_bytes }}</div>
+    </div>
+    <div>
+      <div class="meta-label">Uploaded</div>
+      <div class="meta-value">{{ document.created_at | format_datetime }}</div>
+    </div>
+    <div>
+      <div class="meta-label">SHA-256 Checksum</div>
+      <div class="meta-value mono">{{ document.sha256_checksum[:24] }}...</div>
+    </div>
+  </div>
+
+  <div class="card-body">
+    {% if not decision.can_download %}
+    <div class="alert alert-info">
+      This document is shared with <strong>VIEW ONLY</strong> permission. Downloading is restricted by the server.
+    </div>
+    {% endif %}
+
+    <div class="preview-box">
+      {% if document.file_extension in ['png', 'jpg', 'jpeg'] %}
+        <img src="/documents/{{ document.id }}/content" alt="{{ document.title }}" class="preview-image">
+      {% elif document.file_extension in ['pdf', 'txt'] %}
+        <iframe src="/documents/{{ document.id }}/content#toolbar=0&navpanes=0" title="{{ document.title }}" class="preview-iframe"></iframe>
+      {% else %}
+        <iframe src="/documents/{{ document.id }}/preview" title="{{ document.title }}" class="preview-iframe"></iframe>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

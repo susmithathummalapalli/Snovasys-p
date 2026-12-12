@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Enterprise Secure Document Sharing{% endblock %}
+
+{% block public_content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <span class="hero-badge">PostgreSQL-Backed &bull; Hash-Chained Audit Trail</span>
+      <h1>Share Confidential Documents Without Losing Control.</h1>
+      <p>
+        TrustVault enforces server-side authorization on every document byte.
+        Grant granular <strong>VIEW</strong> or <strong>DOWNLOAD</strong> permissions,
+        revoke access instantaneously, and verify cryptographic audit trails.
+      </p>
+      <div class="actions-row">
+        {% if current_user %}
+          <a href="/dashboard" class="btn btn-primary">Open Dashboard</a>
+        {% else %}
+          <a href="/register" class="btn btn-primary">Get Started Free</a>
+          <a href="/login" class="btn btn-secondary">Sign In to Vault</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="hero-panel">
+      <ul class="gate-list">
+        <li><span class="gate-tag">G1</span><span>Strict ownership and share checks on every request (zero IDOR exposure).</span></li>
+        <li><span class="gate-tag">G2</span><span>Immediate revocation: old document IDs and tabs fail instantaneously.</span></li>
+        <li><span class="gate-tag">G3</span><span>VIEW-only recipients preview safely without ever downloading raw files.</span></li>
+        <li><span class="gate-tag">G4</span><span>Owner-only sharing, permission changes, revocation, and deletion.</span></li>
+        <li><span class="gate-tag">G5</span><span>SHA-256 hash-chained audit logs protected by PostgreSQL triggers.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="features-grid">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">Private Isolated Storage</h3>
+        <p class="page-subtitle">Files are validated by magic bytes, renamed to opaque UUIDs, and never placed in public static folders.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">Database-Backed Sessions</h3>
+        <p class="page-subtitle">Argon2id password hashing, HttpOnly cookies, CSRF tokens, and server-side session revocation.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">Granular Access Control</h3>
+        <p class="page-subtitle">Distinguish inline VIEW from DOWNLOAD permissions and downgrade or revoke access in one click.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">Tamper-Evident Audit</h3>
+        <p class="page-subtitle">PostgreSQL triggers block UPDATE/DELETE on audit logs while SHA-256 chaining detects any tampering.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

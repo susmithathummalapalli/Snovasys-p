@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block public_content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <h1>Create your TrustVault account</h1>
+    <p class="lead">Encrypted Argon2id credentials &amp; private document isolation.</p>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/register" class="form-stack" data-loading-text="Creating account...">
+      <input type="hidden" name="csrf_token" value="{{ preauth_csrf }}">
+      <div class="form-group">
+        <label for="full_name" class="form-label">Full Name</label>
+        <input id="full_name" name="full_name" type="text" class="form-control" required minlength="2" maxlength="120" value="{{ form_data.full_name or '' }}" placeholder="Jane Doe">
+      </div>
+      <div class="form-group">
+        <label for="email" class="form-label">Work Email</label>
+        <input id="email" name="email" type="email" class="form-control" required value="{{ form_data.email or '' }}" placeholder="jane@company.com">
+      </div>
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input id="password" name="password" type="password" class="form-control" required minlength="8" placeholder="At least 8 chars with a letter &amp; digit">
+      </div>
+      <div class="form-group">
+        <label for="confirm_password" class="form-label">Confirm Password</label>
+        <input id="confirm_password" name="confirm_password" type="password" class="form-control" required minlength="8" placeholder="Re-enter password">
+      </div>
+      <button type="submit" class="btn btn-primary">Create Secure Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="/login">Sign in</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

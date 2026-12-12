@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Shared With Me{% endblock %}
+{% block page_heading %}Shared With Me{% endblock %}
+{% block page_subheading %}Documents shared with your account with real-time server permission enforcement{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Active Shared Documents ({{ shares | length }})</h2>
+  </div>
+
+  {% if shares %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Owner</th>
+          <th>Permission</th>
+          <th>Size</th>
+          <th>Shared At</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for share in shares %}
+        <tr>
+          <td>
+            <strong>{{ share.document.title }}</strong><br>
+            <span class="form-hint">{{ share.document.original_filename }}</span>
+          </td>
+          <td>
+            {{ share.document.owner.full_name }}<br>
+            <span class="form-hint">{{ share.document.owner.email }}</span>
+          </td>
+          <td>
+            {% if share.permission == 'DOWNLOAD' %}
+              <span class="badge badge-green">DOWNLOAD</span>
+            {% else %}
+              <span class="badge badge-amber">VIEW ONLY</span>
+            {% endif %}
+          </td>
+          <td>{{ share.document.file_size | format_bytes }}</td>
+          <td class="form-hint">{{ share.updated_at | format_datetime }}</td>
+          <td>
+            <div class="actions-row">
+              <a href="/documents/{{ share.document.id }}" class="btn btn-primary btn-sm">View</a>
+              {% if share.permission == 'DOWNLOAD' %}
+              <a href="/documents/{{ share.document.id }}/download" class="btn btn-secondary btn-sm">Download</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No documents shared with you</h3>
+    <p>When another user shares a document with {{ current_user.email }}, it will appear here.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

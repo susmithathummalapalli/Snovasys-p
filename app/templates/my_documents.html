@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}My Documents{% endblock %}
+{% block page_heading %}My Documents{% endblock %}
+{% block page_subheading %}Documents you own — private by default unless explicitly shared{% endblock %}
+
+{% block content %}
+{% if success %}
+<div class="alert alert-success">{{ success }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Owned Vault Files ({{ documents | length }})</h2>
+    <a href="/documents/upload" class="btn btn-primary btn-sm">+ Upload Document</a>
+  </div>
+
+  {% if documents %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Type</th>
+          <th>Size</th>
+          <th>Active Shares</th>
+          <th>Uploaded</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for doc in documents %}
+        <tr>
+          <td>
+            <strong>{{ doc.title }}</strong><br>
+            <span class="form-hint">{{ doc.original_filename }}</span>
+          </td>
+          <td><span class="badge badge-slate">{{ doc.file_extension | upper }}</span></td>
+          <td>{{ doc.file_size | format_bytes }}</td>
+          <td>
+            {% set count = share_counts.get(doc.id, 0) %}
+            {% if count > 0 %}
+              <span class="badge badge-blue">{{ count }} Active</span>
+            {% else %}
+              <span class="badge badge-slate">Private</span>
+            {% endif %}
+          </td>
+          <td class="form-hint">{{ doc.created_at | format_datetime }}</td>
+          <td>
+            <div class="actions-row">
+              <a href="/documents/{{ doc.id }}" class="btn btn-secondary btn-sm">Preview</a>
+              <a href="/documents/{{ doc.id }}/download" class="btn btn-secondary btn-sm">Download</a>
+              <a href="/documents/{{ doc.id }}/share" class="btn btn-primary btn-sm">Share</a>
+              <a href="/documents/{{ doc.id }}/permissions" class="btn btn-secondary btn-sm">Permissions</a>
+              <form method="post" action="/documents/{{ doc.id }}/delete" class="inline-form"
+                    data-confirm-title="Delete Document?"
+                    data-confirm-message="This permanently removes '{{ doc.title }}' and immediately revokes all shares. This cannot be undone."
+                    data-confirm-cta="Delete Forever">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-danger-outline btn-sm">Delete</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>Your vault is empty</h3>
+    <p>Upload PDF, DOC, DOCX, TXT, PNG, or JPG files securely.</p>
+    <a href="/documents/upload" class="btn btn-primary btn-sm">Upload First Document</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

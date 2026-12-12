@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Upload Document{% endblock %}
+{% block page_heading %}Upload Secure Document{% endblock %}
+{% block page_subheading %}Documents are private by default and stored outside public static directories{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Upload to Private Vault</h2>
+    <span class="badge badge-blue">Max {{ max_size_mb }} MB</span>
+  </div>
+  <div class="card-body">
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="/documents/upload" enctype="multipart/form-data" class="form-stack" data-loading-text="Validating &amp; Storing...">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+      <div class="form-group">
+        <label for="title" class="form-label">Document Title</label>
+        <input id="title" name="title" type="text" class="form-control" maxlength="255" placeholder="e.g. Q4 Board Financial Report (optional — defaults to filename)">
+      </div>
+
+      <div class="form-group">
+        <label for="file" class="form-label">Select File</label>
+        <div class="file-dropzone">
+          <input id="file" name="file" type="file" required accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg">
+          <p class="form-hint">Supported formats: PDF, DOC, DOCX, TXT, PNG, JPG, JPEG. Verified via magic bytes.</p>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button type="submit" class="btn btn-primary">Upload Securely</button>
+        <a href="/documents/mine" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

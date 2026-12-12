@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Manage Permissions - {{ document.title }}{% endblock %}
+{% block page_heading %}Manage Permissions{% endblock %}
+{% block page_subheading %}Modify permissions or revoke access immediately for {{ document.title }}{% endblock %}
+
+{% block content %}
+{% if success %}
+<div class="alert alert-success">{{ success }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Share Access Control List</h2>
+    <div class="actions-row">
+      <a href="/documents/{{ document.id }}/share" class="btn btn-primary btn-sm">+ Add Recipient</a>
+      <a href="/documents/{{ document.id }}" class="btn btn-secondary btn-sm">Preview Document</a>
+    </div>
+  </div>
+
+  {% if shares %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Recipient</th>
+          <th>Status</th>
+          <th>Permission</th>
+          <th>Updated</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for share in shares %}
+        <tr>
+          <td>
+            <strong>{{ share.recipient.full_name }}</strong><br>
+            <span class="form-hint">{{ share.recipient.email }}</span>
+          </td>
+          <td>
+            {% if share.is_active %}
+              <span class="badge badge-green">ACTIVE</span>
+            {% else %}
+              <span class="badge badge-red">REVOKED</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if share.permission == 'DOWNLOAD' %}
+              <span class="badge badge-blue">DOWNLOAD</span>
+            {% else %}
+              <span class="badge badge-amber">VIEW</span>
+            {% endif %}
+          </td>
+          <td class="form-hint">{{ share.updated_at | format_datetime }}</td>
+          <td>
+            {% if share.is_active %}
+            <div class="actions-row">
+              <form method="post" action="/documents/{{ document.id }}/shares/{{ share.id }}/permission" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                {% if share.permission == 'VIEW' %}
+                  <input type="hidden" name="permission" value="DOWNLOAD">
+                  <button type="submit" class="btn btn-secondary btn-sm">Upgrade to DOWNLOAD</button>
+                {% else %}
+                  <input type="hidden" name="permission" value="VIEW">
+                  <button type="submit" class="btn btn-secondary btn-sm">Restrict to VIEW</button>
+                {% endif %}
+              </form>
+
+              <form method="post" action="/documents/{{ document.id }}/shares/{{ share.id }}/revoke" class="inline-form"
+                    data-confirm-title="Revoke Access Immediately?"
+                    data-confirm-message="Revoking {{ share.recipient.email }} will immediately block all viewing and downloading, including open tabs."
+                    data-confirm-cta="Revoke Access">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-danger-outline btn-sm">Revoke</button>
+              </form>
+            </div>
+            {% else %}
+            <span class="form-hint">Revoked {{ share.revoked_at | format_datetime }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <h3>No share history for this document</h3>
+    <p>This document has never been shared and remains strictly private.</p>
+    <a href="/documents/{{ document.id }}/share" class="btn btn-primary btn-sm">Share Document</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

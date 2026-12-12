@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Profile &amp; Sessions{% endblock %}
+{% block page_heading %}Profile &amp; Active Sessions{% endblock %}
+{% block page_subheading %}Manage your credentials and PostgreSQL-backed session tokens{% endblock %}
+
+{% block content %}
+{% if success %}
+<div class="alert alert-success">{{ success }}</div>
+{% endif %}
+{% if error %}
+<div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Account Identity</h2>
+      <span class="badge badge-blue">{{ current_user.role | upper }}</span>
+    </div>
+    <div class="card-body">
+      <div class="form-stack">
+        <div>
+          <div class="meta-label">Full Name</div>
+          <div class="meta-value">{{ current_user.full_name }}</div>
+        </div>
+        <div>
+          <div class="meta-label">Email Address</div>
+          <div class="meta-value">{{ current_user.email }}</div>
+        </div>
+        <div>
+          <div class="meta-label">Member Since</div>
+          <div class="meta-value">{{ current_user.created_at | format_datetime }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">Change Password</h2>
+    </div>
+    <div class="card-body">
+      <form method="post" action="/profile/password" class="form-stack" data-loading-text="Updating password...">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="form-group">
+          <label for="current_password" class="form-label">Current Password</label>
+          <input id="current_password" name="current_password" type="password" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label for="new_password" class="form-label">New Password</label>
+          <input id="new_password" name="new_password" type="password" class="form-control" required minlength="8">
+        </div>
+        <div class="form-group">
+          <label for="confirm_password" class="form-label">Confirm New Password</label>
+          <input id="confirm_password" name="confirm_password" type="password" class="form-control" required minlength="8">
+        </div>
+        <button type="submit" class="btn btn-primary">Update Password</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">Active Database Sessions ({{ active_sessions | length }})</h2>
+    <form method="post" action="/profile/sessions/revoke-all" class="inline-form"
+          data-confirm-title="Revoke All Sessions?"
+          data-confirm-message="This will immediately sign out all devices, including your current browser session."
+          data-confirm-cta="Revoke All Sessions">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="btn btn-danger-outline btn-sm">Sign Out All Sessions</button>
+    </form>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Session ID</th>
+          <th>IP Address</th>
+          <th>Created</th>
+          <th>Expires</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for sess in active_sessions %}
+        <tr>
+          <td class="mono">
+            {{ sess.id | short_uuid }}
+            {% if sess.id == current_session.id %}
+              <span class="badge badge-green">Current</span>
+            {% endif %}
+          </td>
+          <td>{{ sess.ip_address or 'unknown' }}</td>
+          <td class="form-hint">{{ sess.created_at | format_datetime }}</td>
+          <td class="form-hint">{{ sess.expires_at | format_datetime }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
