@@ -3,6 +3,7 @@
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -11,12 +12,26 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 def normalize_postgres_url(url: str) -> str:
-    """Normalize PostgreSQL connection URLs for SQLAlchemy + psycopg v3."""
-    if url.startswith("postgres://"):
-        return "postgresql+psycopg://" + url[len("postgres://") :]
-    if url.startswith("postgresql://") and "+psycopg" not in url:
-        return "postgresql+psycopg://" + url[len("postgresql://") :]
-    return url
+    """Normalize PostgreSQL connection URLs for SQLAlchemy + psycopg v3.
+
+    Also ensures external Render PostgreSQL hosts (*.render.com) default to
+    ``sslmode=require`` if no sslmode query parameter is specified.
+    """
+    normalized = url.strip()
+    if normalized.startswith("postgres://"):
+        normalized = "postgresql+psycopg://" + normalized[len("postgres://") :]
+    elif normalized.startswith("postgresql://") and "+psycopg" not in normalized:
+        normalized = "postgresql+psycopg://" + normalized[len("postgresql://") :]
+
+    parsed = urlparse(normalized)
+    host = (parsed.hostname or "").lower()
+    if host.endswith(".render.com"):
+        query_params = parse_qs(parsed.query, keep_blank_values=True)
+        if "sslmode" not in query_params:
+            query_params["sslmode"] = ["require"]
+            new_query = urlencode(query_params, doseq=True)
+            normalized = urlunparse(parsed._replace(query=new_query))
+    return normalized
 
 
 class Settings(BaseSettings):
