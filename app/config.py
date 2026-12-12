@@ -114,9 +114,25 @@ class Settings(BaseSettings):
             return self.cookie_secure
         return self.is_production
 
+    def validate_production_database_url(self, url: str | None = None) -> None:
+        """Ensure production migrations and runtime never target localhost or a test DB."""
+        target = url or self.database_url
+        parsed = urlparse(target)
+        host = (parsed.hostname or "").lower()
+        db_name = parsed.path.lstrip("/").lower()
+        if not host or host in {"localhost", "127.0.0.1", "::1"}:
+            raise RuntimeError(
+                "Production DATABASE_URL must not point to localhost or loopback."
+            )
+        if db_name == "trustvault_test" or db_name.endswith("_test"):
+            raise RuntimeError(
+                "Production DATABASE_URL must not target a test database."
+            )
+
     def validate_runtime_security(self) -> None:
         """Fail fast if production configuration is insecure."""
         if self.is_production:
+            self.validate_production_database_url()
             if not self.secret_key or len(self.secret_key) < 32:
                 raise RuntimeError(
                     "SECRET_KEY must be set to at least 32 characters in production."

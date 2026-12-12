@@ -1,5 +1,6 @@
 """Alembic migration environment configured for TrustVault PostgreSQL."""
 
+import os
 from logging.config import fileConfig
 
 from alembic import context
@@ -22,7 +23,15 @@ def get_database_url() -> str:
     configured = config.get_main_option("sqlalchemy.url")
     if configured:
         return normalize_postgres_url(configured)
-    return get_settings().database_url
+
+    settings = get_settings()
+    if settings.is_production:
+        if not os.getenv("DATABASE_URL"):
+            raise RuntimeError(
+                "DATABASE_URL environment variable must be set when ENVIRONMENT=production."
+            )
+        settings.validate_production_database_url(settings.database_url)
+    return settings.database_url
 
 
 def run_migrations_offline() -> None:
