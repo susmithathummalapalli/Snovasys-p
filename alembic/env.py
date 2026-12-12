@@ -42,6 +42,17 @@ def run_migrations_offline() -> None:
 
 def run_migrations_online() -> None:
     """Run migrations in 'online' mode."""
+    existing_conn = config.attributes.get("connection", None)
+    if existing_conn is not None:
+        context.configure(
+            connection=existing_conn,
+            target_metadata=target_metadata,
+            compare_type=True,
+        )
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     section = config.get_section(config.config_ini_section, {})
     section["sqlalchemy.url"] = get_database_url()
     connectable = engine_from_config(

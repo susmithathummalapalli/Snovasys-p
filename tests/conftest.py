@@ -55,12 +55,11 @@ def pg_engine(test_settings: Settings) -> Generator[Engine, None, None]:
     engine = create_engine(test_settings.test_database_url, pool_pre_ping=True, future=True)
 
     # Verify PostgreSQL connectivity & run real Alembic migrations (including triggers)
-    with engine.connect() as conn:
-        conn.execute(text("SELECT 1"))
-
     alembic_cfg = Config(str(Path(__file__).resolve().parent.parent / "alembic.ini"))
-    alembic_cfg.set_main_option("sqlalchemy.url", test_settings.test_database_url)
-    command.upgrade(alembic_cfg, "head")
+    with engine.begin() as conn:
+        conn.execute(text("SELECT 1"))
+        alembic_cfg.attributes["connection"] = conn
+        command.upgrade(alembic_cfg, "head")
 
     yield engine
     engine.dispose()

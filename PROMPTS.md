@@ -28,3 +28,7 @@ This file records the actual AI-assisted engineering workflow, issues encountere
 5. **Test Configuration Loading `.env`**:
    - **Mistake**: The initial `tests/conftest.py` read `os.getenv("TEST_DATABASE_URL")` directly without loading `.env` via `app.config.get_settings()`.
    - **Correction**: Updated `_get_test_database_url()` in `tests/conftest.py` to resolve `TEST_DATABASE_URL` through `get_settings()`, ensuring `.env` PostgreSQL credentials are picked up automatically during `pytest` runs.
+
+6. **Alembic `configparser` Interpolation Error with URL-Encoded Passwords**:
+   - **Mistake**: Passing a `TEST_DATABASE_URL` containing `%40` (URL-encoded `@`) into `alembic_cfg.set_main_option("sqlalchemy.url", ...)` caused Python's `configparser` to raise `ValueError: invalid interpolation syntax`.
+   - **Correction**: Updated `alembic/env.py` to support passing an existing SQLAlchemy `connection` via `config.attributes["connection"]` and updated `tests/conftest.py` to pass the live connection directly instead of setting `sqlalchemy.url` in `configparser`.
