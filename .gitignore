@@ -23,6 +23,7 @@ env/
 
 # Private document storage
 storage/
+storage/documents/
 !storage/.gitkeep
 
 # IDE / OS
